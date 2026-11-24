@@ -1,34 +1,56 @@
-{{/* get file that matches the filename as specified as src="" in shortcode */}}
 {{ $src := .Page.Resources.GetMatch (printf "*%s*" (.Get "src")) }}
+
+{{ if $src }}
+{{ $widths := slice 300 600 1200 2000 }}
 {{ $scratch := newScratch }}
+{{ $srcsetParts := slice }}
 
-{{/* only use images smaller than or equal to the src (original) image size, as Hugo will upscale small images */}}
-{{/* set the sizes attribute e.g. (min-width: 35em) 1200px, 100vw unless overridden in shortcode */}}
-{{/* punish those that are not on a modern browser by providing the highest resolution image available. */}}
+{{ range $w := $widths }}
+{{ if ge $src.Width $w }}
+{{ $spec := printf "%dx webp" $w }}
+{{ with ($src.Resize $spec) }}
+{{ $srcsetParts = $srcsetParts | append (printf "%s %dw" .RelPermalink $w) }}
+{{ if not ($scratch.Get "smallest") }}
+{{ $scratch.Set "smallest" .RelPermalink }}
+{{ end }}
+{{ end }}
+{{ end }}
+{{ end }}
 
-<img {{ with .Get "sizes" }} sizes='{{.}}' {{ else }}sizes="(min-width: 48em) 50vmin, 75vmin" {{ end }} srcset='
-  {{ if ge $src.Width "300" }}
-    {{ with ($src.Resize "300x webp").RelPermalink }}
-      {{ $scratch.Set "smallest" . }}
-      {{.}} 300w,
-    {{ end }}
+{{ $fallback := $scratch.Get "smallest" | default $src.RelPermalink }}
+{{ $srcset := delimit $srcsetParts ", " }}
+{{ $alt := .Get "alt" | default (.Parent.Get "figcaption" | markdownify | plainify) }}
+{{ $lightboxID := printf "lightbox-%s-%d" (md5 (printf "%s|%s" .Page.RelPermalink (.Get "src"))) .Ordinal }}
+
+<a href="#{{ $lightboxID }}">
+  <img
+          src="{{ $fallback }}"
+          {{ if $srcset }}
+          srcset="{{ $srcset }}"
+          sizes="{{ .Get "sizes" | default "(min-width: 48em) 50vmin, 75vmin" }}"
   {{ end }}
-  {{ if ge $src.Width "600" }}
-    {{ with ($src.Resize "600x webp").RelPermalink }}
-       {{ $scratch.Set "smallest" . }}
-      {{.}} 600w,
+  alt="{{ $alt }}"
+  decoding="async"
+  fetchpriority="low"
+  />
+</a>
+
+<div id="{{ $lightboxID }}" class="lightbox">
+  <a href="#_" class="lightbox-backdrop" aria-label="Close lightbox"></a>
+  <div class="lightbox-content">
+    <a href="#_" class="lightbox-close" aria-label="Close lightbox">&times;</a>
+    <img
+            src="{{ $fallback }}"
+            {{ if $srcset }}
+            srcset="{{ $srcset }}"
+            sizes="{{ .Get "lightboxSizes" | default "90vw" }}"
     {{ end }}
-  {{ end }}
-  {{ if ge $src.Width "1200" }}
-    {{ with ($src.Resize "1200x webp").RelPermalink }}
-       {{ $scratch.Set "smallest" . }}
-      {{.}} 1200w,
+    alt="{{ $alt }}"
+    decoding="async"
+    />
+    {{ with .Parent.Get "figcaption" }}
+    <p class="lightbox-caption">{{ . | markdownify }}</p>
     {{ end }}
-  {{ end }}
-  {{ if ge $src.Width "2000" }}
-    {{ with ($src.Resize "2000x webp").RelPermalink }}
-       {{ $scratch.Set "smallest" . }}
-       {{.}} 2000w,
-    {{ end }}
-  {{ end }}' src="{{ $scratch.Get "smallest" }}" {{ with .Get "alt" }} alt="{{.}}" {{ end }} decoding="async"
-  fetchpriority="low" />
+  </div>
+</div>
+{{ end }}
