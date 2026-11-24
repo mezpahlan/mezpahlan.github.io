@@ -2,4 +2,5 @@
     {{ if in .Params.categories "android" }}
     | <div class="icon">{{- partial "svg.html" "android" -}}</div>
     {{ end }}
+    | reading time ~{{ .ReadingTime }} minute{{ if (ne .ReadingTime 1) }}s{{ end }}
 </time>
