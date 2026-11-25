@@ -1,9 +1,15 @@
+{{/* get file that matches the filename as specified as src="" in shortcode */}}
 {{ $src := .Page.Resources.GetMatch (printf "*%s*" (.Get "src")) }}
 
 {{ if $src }}
-{{ $widths := slice 300 600 1200 2000 }}
+{{ $widths := slice 300 400 600 900 1200 1700 2300 }}
 {{ $scratch := newScratch }}
 {{ $srcsetParts := slice }}
+
+{{/* only use images smaller than or equal to the src (original) image size, as Hugo will upscale small images */}}
+{{/* set the sizes attribute e.g. (min-width: 35em) 1200px, 100vw unless overridden in shortcode */}}
+{{/* punish those that are not on a modern browser by providing the highest resolution image available. */}}
+
 
 {{ range $w := $widths }}
 {{ if ge $src.Width $w }}
