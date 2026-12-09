@@ -37,7 +37,6 @@ will be built.
 ## Still to do
 
 - [ ] Add portfolio section.
-- [ ] Custom CNAME.
 - [ ] Check site.baseURL vs absURL usage.
 - [ ] Remove image resizing options set a single sensible size
 - [ ] Remove as much non static stuff as possible
