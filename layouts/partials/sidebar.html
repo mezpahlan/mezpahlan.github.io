@@ -5,7 +5,7 @@
         <h1>{{ .Site.Title }}</h1>
       </a>
       <p class="lead">
-        {{ with .Site.Params.Description }} {{.}} {{end}}
+        {{ with .Site.Params.Description }} {{ . | markdownify }} {{end}}
       </p>
     </div>
 
