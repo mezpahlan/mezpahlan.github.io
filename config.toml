@@ -8,7 +8,7 @@ copyright = "This work is licensed under a Creative Commons Attribution-ShareAli
 rssLimit = 10
 
 [params]
-  description = "Staff Engineer specialising in Android and Experimentation based in Bristol, UK."
+  description = "Software Engineer specialising in Android and Kotlin based in Bristol, UK. Massive Jane's Addiction fan!"
   [params.author]
     name = "Mez Pahlan"
 
